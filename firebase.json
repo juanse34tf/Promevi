@@ -1,0 +1,39 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "promevi-19504",
+          "appId": "1:1093110260557:android:f4402c69b214961eb48d04",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "promevi-19504",
+          "configurations": {
+            "android": "1:1093110260557:android:f4402c69b214961eb48d04",
+            "ios": "1:1093110260557:ios:ae46138a4fd233afb48d04",
+            "macos": "1:1093110260557:ios:ae46138a4fd233afb48d04",
+            "web": "1:1093110260557:web:4844759a9e56232fb48d04",
+            "windows": "1:1093110260557:web:35111c2fbb87d67cb48d04"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

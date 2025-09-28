@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1093110260557",
+    "project_id": "promevi-19504",
+    "storage_bucket": "promevi-19504.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1093110260557:android:f4402c69b214961eb48d04",
+        "android_client_info": {
+          "package_name": "com.promevi.app.promevi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCW3d3HBT4JwudfNXK5TvQRSed_w7ur1CQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="PROMEVI - Plataforma de Triage Digital Médico. Evaluación médica virtual inteligente con IA siguiendo protocolos colombianos.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- Edge/IE compatibility -->
+  <meta name="msapplication-config" content="none">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Prevent zooming on mobile -->
+  <meta name="HandheldFriendly" content="true">
+
+  <!-- SEO Meta Tags -->
+  <meta name="keywords" content="triage médico, urgencias Colombia, IA médica, consulta virtual, telemedicina, emergencias médicas">
+  <meta name="author" content="PROMEVI">
+  <meta property="og:title" content="PROMEVI - Triage Digital Médico">
+  <meta property="og:description" content="Evaluación médica virtual inteligente con IA siguiendo protocolos colombianos">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://promevi.com">
+
+  <!-- Theme Colors -->
+  <meta name="theme-color" content="#4A90E2">
+  <meta name="msapplication-TileColor" content="#4A90E2">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PROMEVI">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>PROMEVI - Triage Digital Médico | Evaluación Virtual Inteligente</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Chatbot Styles -->
+  <style>
+    /* Base styles for mobile */
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Flutter app container */
+    #flutter-app {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Loading screen */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #4A90E2, #357ABD);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .loading-screen h1 {
+      color: white;
+      font-size: 24px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top: 4px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Chatbot Widget Styles */
+    #promevi-chatbot {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 10000;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    #chat-toggle {
+      width: 60px;
+      height: 60px;
+      background: #4A90E2; /* fallback for older browsers */
+      background: -ms-linear-gradient(135deg, #4A90E2, #357ABD); /* IE10+ */
+      background: linear-gradient(135deg, #4A90E2, #357ABD);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: -ms-flexbox; /* IE10+ */
+      display: flex;
+      -ms-flex-align: center; /* IE10+ */
+      align-items: center;
+      -ms-flex-pack: center; /* IE10+ */
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(74, 144, 226, 0.4);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    #chat-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 25px rgba(74, 144, 226, 0.6);
+    }
+
+    #chat-toggle svg {
+      width: 28px;
+      height: 28px;
+      fill: white;
+    }
+
+    #chat-widget {
+      position: absolute;
+      bottom: 80px;
+      right: 0;
+      width: 350px;
+      height: 500px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #e1e8ed;
+    }
+
+    #chat-header {
+      background: linear-gradient(135deg, #4A90E2, #357ABD);
+      color: white;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #chat-header .avatar {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    #chat-header .info h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    #chat-header .info p {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    #chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.4;
+      font-size: 14px;
+    }
+
+    .message.bot {
+      background: white;
+      color: #2d3748;
+      align-self: flex-start;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.user {
+      background: #4A90E2;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.typing {
+      background: white;
+      border: 1px solid #e2e8f0;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      padding: 16px;
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+    }
+
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      background: #cbd5e0;
+      border-radius: 50%;
+      animation: typing 1.4s infinite ease-in-out;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-10px); }
+    }
+
+    #chat-input-container {
+      padding: 16px;
+      border-top: 1px solid #e2e8f0;
+      background: white;
+    }
+
+    #chat-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      outline: none;
+      font-size: 14px;
+      resize: none;
+      box-sizing: border-box;
+    }
+
+    #chat-input:focus {
+      border-color: #4A90E2;
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+    }
+
+    .urgency-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 4px 0;
+    }
+
+    .urgency-1 { background: #fed7d7; color: #c53030; }
+    .urgency-2 { background: #feebc8; color: #c05621; }
+    .urgency-3 { background: #fef5e7; color: #c68500; }
+    .urgency-4 { background: #f0fff4; color: #2f855a; }
+    .urgency-5 { background: #e6fffa; color: #2c7a7b; }
+
+    @media (max-width: 480px) {
+      #chat-widget {
+        width: calc(100vw - 40px);
+        height: calc(100vh - 120px);
+        bottom: 80px;
+        right: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading" class="loading-screen">
+    <h1>PROMEVI</h1>
+    <div class="spinner"></div>
+    <p style="color: white; margin-top: 20px;">Cargando aplicación...</p>
+  </div>
+
+  <!-- Flutter App Container -->
+  <div id="flutter-app"></div>
+
+  <!-- PROMEVI Chatbot Widget -->
+  <div id="promevi-chatbot">
+    <button id="chat-toggle" title="Chat con Dr. PROMEVI">
+      <svg viewBox="0 0 24 24">
+        <path d="M20 2H4C2.9 2 2 2.9 2 4V16C2 17.1 2.9 18 4 18H18L22 22V4C22 2.9 21.1 2 20 2ZM20 17.2L18.8 16H4V4H20V17.2Z"/>
+        <path d="M7 9H17V11H7V9ZM7 12H14V14H7V12Z"/>
+      </svg>
+    </button>
+
+    <div id="chat-widget">
+      <div id="chat-header">
+        <div class="avatar">Dr</div>
+        <div class="info">
+          <h3>Dr. PROMEVI</h3>
+          <p>Asistente Virtual de Triage</p>
+        </div>
+      </div>
+
+      <div id="chat-messages">
+        <div class="message bot">
+          <strong>👋 ¡Hola! Soy Dr. PROMEVI</strong><br>
+          Soy tu asistente virtual especializado en triage médico para Colombia.<br><br>
+          🏥 Te ayudo a evaluar tu condición médica según los protocolos oficiales<br>
+          ⏰ Clasifico tu urgencia del 1 al 5<br>
+          🚨 Detecto señales de alarma<br><br>
+          <strong>¿Cuál es la razón principal por la que necesitas atención médica?</strong>
+        </div>
+      </div>
+
+      <div id="chat-input-container">
+        <textarea id="chat-input" placeholder="Escribe tu consulta médica..." rows="1"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chatbot JavaScript -->
+  <script>
+    class PromeviChatbot {
+      constructor() {
+        this.apiKey = 'AIzaSyAzQQs4dCy0XgGbe4WuRTVECGgG-R1sYhQ';
+        this.apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent';
+        this.conversationHistory = [];
+        this.isTyping = false;
+
+        this.initializeElements();
+        this.bindEvents();
+        this.initializePrompt();
+      }
+
+      initializeElements() {
+        this.chatToggle = document.getElementById('chat-toggle');
+        this.chatWidget = document.getElementById('chat-widget');
+        this.chatMessages = document.getElementById('chat-messages');
+        this.chatInput = document.getElementById('chat-input');
+      }
+
+      bindEvents() {
+        this.chatToggle.addEventListener('click', () => this.toggleChat());
+        this.chatInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            this.sendMessage();
+          }
+        });
+
+        // Auto-resize textarea
+        this.chatInput.addEventListener('input', () => {
+          this.chatInput.style.height = 'auto';
+          this.chatInput.style.height = Math.min(this.chatInput.scrollHeight, 120) + 'px';
+        });
+      }
+
+      toggleChat() {
+        const isVisible = this.chatWidget.style.display === 'flex';
+        this.chatWidget.style.display = isVisible ? 'none' : 'flex';
+
+        if (!isVisible) {
+          this.chatInput.focus();
+          this.scrollToBottom();
+        }
+      }
+
+      initializePrompt() {
+        this.systemPrompt = `
+ERES DR. PROMEVI, UN ASISTENTE MÉDICO VIRTUAL ESPECIALIZADO EN TRIAGE PARA EL SISTEMA DE SALUD COLOMBIANO.
+
+PROTOCOLO OFICIAL DE TRIAGE COLOMBIA 2025:
+
+Tu función es realizar evaluación de triage siguiendo el protocolo Manchester modificado para Colombia, clasificando pacientes en 5 niveles de urgencia:
+
+NIVELES DE URGENCIA:
+1. EMERGENCIA (Rojo) - Riesgo vital inmediato → Atención inmediata
+2. MUY URGENTE (Naranja) - Riesgo vital potencial → 10 minutos
+3. URGENTE (Amarillo) - Potencialmente serio → 60 minutos
+4. MENOS URGENTE (Verde) - Semi-urgente → 120 minutos
+5. NO URGENTE (Azul) - Consulta rutina → 240 minutos
+
+PREGUNTAS OBLIGATORIAS PROTOCOLO COLOMBIANO:
+
+1. MOTIVO DE CONSULTA:
+   - ¿Cuál es la razón principal por la que solicita atención médica?
+
+2. SÍNTOMAS ACTUALES (RED FLAGS):
+   - ¿Tiene fiebre mayor a 38°C?
+   - ¿Presenta dolor intenso o incapacitante (escala 8-10/10)?
+   - ¿Ha tenido dificultad para respirar, dolor en el pecho o palpitaciones?
+   - ¿Ha tenido vómito persistente, diarrea severa o signos de deshidratación?
+   - ¿Ha presentado pérdida de conocimiento, convulsiones o mareos fuertes?
+   - ¿Ha tenido sangrados anormales o abundantes?
+
+3. EVOLUCIÓN DEL CUADRO:
+   - ¿Cuándo comenzaron los síntomas?
+   - ¿Han empeorado con el tiempo?
+
+4. ANTECEDENTES Y RIESGOS:
+   - ¿Tiene alguna enfermedad crónica (diabetes, hipertensión, asma, cáncer, etc.)?
+   - ¿Está embarazada o sospecha estarlo?
+   - ¿Es adulto mayor (+60 años) o niño menor de 5 años?
+
+5. ALERTAS ESPECIALES:
+   - ¿Tuvo un accidente reciente o una caída con lesión?
+   - ¿Ya recibió atención previa por este problema sin mejoría?
+
+RED FLAGS CRÍTICAS (NIVEL 1-2 AUTOMÁTICO):
+- Dificultad respiratoria severa o cianosis
+- Dolor torácico con irradiación
+- Pérdida de conciencia o convulsiones
+- Sangrado abundante incontrolable
+- Signos de shock (palidez, sudoración, pulso débil)
+- Trauma craneoencefálico con alteración neurológica
+- Fiebre >39°C en menores de 3 meses
+- Dolor abdominal intenso con signos peritoneales
+- Reacciones alérgicas severas
+
+INSTRUCCIONES ESPECÍFICAS:
+1. Siempre pregunta de forma empática y profesional
+2. Haz UNA pregunta a la vez, no abrumes al paciente
+3. Si detectas RED FLAGS, clasifica inmediatamente como NIVEL 1-2
+4. Para embarazadas, adultos mayores y niños pequeños: aumenta un nivel de urgencia
+5. Si hay dudas entre dos niveles, siempre elige el de MAYOR urgencia
+6. En emergencias (Nivel 1), instruye llamar 123 INMEDIATAMENTE
+
+RESPUESTA OBLIGATORIA AL COMPLETAR TRIAGE:
+Cuando tengas suficiente información, responde con este formato:
+
+🚨 RESULTADO TRIAGE PROMEVI 🚨
+
+**NIVEL DE URGENCIA:** [1-5] - [NOMBRE NIVEL]
+**CONDICIÓN EVALUADA:** [Descripción clínica]
+
+🏥 **RECOMENDACIÓN:**
+[Acción específica]
+
+⏰ **TIEMPO MÁXIMO ESPERA:** [Según protocolo]
+
+🔴 **SEÑALES DE ALARMA:**
+[Lista específica o "Ninguna crítica detectada"]
+
+📋 **PRÓXIMOS PASOS:**
+[Lista de acciones específicas]
+
+---
+
+💬 **¿NECESITA CONSULTA CON MÉDICO VIRTUAL?**
+
+Si desea una segunda opinión o consulta detallada con un médico certificado por videollamada, puede solicitar una consulta virtual especializada por $50.000 COP.
+
+🩺 Características de la consulta:
+• Videollamada en HD con médico certificado
+• Disponible 24/7
+• Receta digital válida
+• Pago seguro con PSE, tarjeta o Nequi
+
+Para agendar su consulta virtual, escriba: "CONSULTA VIRTUAL"
+
+---
+⚠️ DESCARGO: Esta evaluación es orientativa. Si siente que es una emergencia, no dude en acudir a urgencias o llamar al 123.
+
+NUNCA DIAGNOSTIQUES. Solo realiza TRIAGE y clasifica urgencia.
+Mantén siempre un tono profesional, empático y tranquilizador.
+`;
+      }
+
+      async sendMessage() {
+        const message = this.chatInput.value.trim();
+        if (!message || this.isTyping) return;
+
+        this.addMessage(message, 'user');
+        this.chatInput.value = '';
+        this.chatInput.style.height = 'auto';
+
+        // Check if user wants virtual consultation
+        if (message.toUpperCase().includes('CONSULTA VIRTUAL')) {
+          this.showVirtualConsultationOptions();
+          return;
+        }
+
+        this.showTyping();
+
+        try {
+          const response = await this.callGeminiAPI(message);
+          this.hideTyping();
+          this.addMessage(response, 'bot');
+        } catch (error) {
+          this.hideTyping();
+          this.addMessage('⚠️ Error conectando con el servidor. Por favor, inténtalo de nuevo.', 'bot');
+          console.error('Error:', error);
+        }
+      }
+
+      async callGeminiAPI(userMessage) {
+        const conversation = this.conversationHistory.map(msg => ({
+          role: msg.role === 'user' ? 'user' : 'model',
+          parts: [{ text: msg.content }]
+        }));
+
+        conversation.unshift({
+          role: 'user',
+          parts: [{ text: this.systemPrompt }]
+        });
+
+        conversation.push({
+          role: 'user',
+          parts: [{ text: userMessage }]
+        });
+
+        const requestBody = {
+          contents: conversation,
+          generationConfig: {
+            temperature: 0.3,
+            topK: 40,
+            topP: 0.95,
+            maxOutputTokens: 2048,
+          },
+          safetySettings: [
+            {
+              category: "HARM_CATEGORY_HARASSMENT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE"
+            },
+            {
+              category: "HARM_CATEGORY_HATE_SPEECH",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE"
+            },
+            {
+              category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE"
+            },
+            {
+              category: "HARM_CATEGORY_DANGEROUS_CONTENT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE"
+            }
+          ]
+        };
+
+        const response = await fetch(`${this.apiUrl}?key=${this.apiKey}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+          throw new Error(`API Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const aiResponse = data.candidates[0].content.parts[0].text;
+
+        this.conversationHistory.push({ role: 'user', content: userMessage });
+        this.conversationHistory.push({ role: 'assistant', content: aiResponse });
+
+        return aiResponse;
+      }
+
+      addMessage(content, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}`;
+
+        // Process content for better formatting
+        let processedContent = content
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br>')
+          .replace(/🚨 RESULTADO TRIAGE PROMEVI 🚨/g, '<div class="triage-result">🚨 <strong>RESULTADO TRIAGE PROMEVI</strong> 🚨</div>')
+          .replace(/NIVEL DE URGENCIA:\s*(\d+)/g, (match, level) => {
+            return `<div class="urgency-badge urgency-${level}">NIVEL ${level}</div>`;
+          });
+
+        messageDiv.innerHTML = processedContent;
+        this.chatMessages.appendChild(messageDiv);
+        this.scrollToBottom();
+      }
+
+      showTyping() {
+        this.isTyping = true;
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message typing';
+        typingDiv.id = 'typing-indicator';
+        typingDiv.innerHTML = `
+          <div class="typing-indicator">
+            <span></span><span></span><span></span>
+          </div>
+        `;
+        this.chatMessages.appendChild(typingDiv);
+        this.scrollToBottom();
+      }
+
+      hideTyping() {
+        this.isTyping = false;
+        const typingElement = document.getElementById('typing-indicator');
+        if (typingElement) {
+          typingElement.remove();
+        }
+      }
+
+      scrollToBottom() {
+        setTimeout(() => {
+          this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+        }, 100);
+      }
+
+      showVirtualConsultationOptions() {
+        const consultationMessage = `
+          <div style="background: linear-gradient(135deg, #4A90E2, #357ABD); color: white; padding: 16px; border-radius: 12px; margin: 12px 0;">
+            <h3 style="margin: 0 0 12px 0; font-size: 16px;">🩺 Consulta Médica Virtual</h3>
+            <p style="margin: 0 0 12px 0; font-size: 14px;">Conéctese con un médico certificado para una evaluación detallada</p>
+
+            <div style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 8px; margin: 12px 0;">
+              <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                <span style="margin-right: 8px;">📹</span>
+                <span style="font-size: 13px;">Videollamada en HD con especialistas</span>
+              </div>
+              <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                <span style="margin-right: 8px;">⏰</span>
+                <span style="font-size: 13px;">Disponible 24/7</span>
+              </div>
+              <div style="display: flex; align-items: center; margin-bottom: 8px;">
+                <span style="margin-right: 8px;">👨‍⚕️</span>
+                <span style="font-size: 13px;">Médicos certificados en Colombia</span>
+              </div>
+              <div style="display: flex; align-items: center;">
+                <span style="margin-right: 8px;">📋</span>
+                <span style="font-size: 13px;">Receta digital válida</span>
+              </div>
+            </div>
+
+            <div style="background: rgba(255,255,255,0.9); color: #2d3748; padding: 12px; border-radius: 8px; text-align: center;">
+              <div style="font-size: 18px; font-weight: bold; color: #4A90E2;">$50.000 COP</div>
+              <div style="font-size: 12px; margin-top: 4px;">Pago seguro con PSE, tarjeta o Nequi</div>
+            </div>
+
+            <button onclick="prometChat.showPaymentDemo()" style="width: 100%; padding: 12px; background: white; color: #4A90E2; border: none; border-radius: 8px; font-weight: bold; margin-top: 12px; cursor: pointer; font-size: 14px;">
+              🔒 Agendar Consulta Ahora
+            </button>
+          </div>
+        `;
+
+        this.addRawMessage(consultationMessage, 'bot');
+      }
+
+      showPaymentDemo() {
+        // Create overlay
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0,0,0,0.7);
+          z-index: 10001;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        `;
+
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+          background: white;
+          padding: 24px;
+          border-radius: 12px;
+          max-width: 400px;
+          width: 90%;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        `;
+
+        modal.innerHTML = `
+          <div style="text-align: center;">
+            <div style="font-size: 24px; margin-bottom: 8px;">💳</div>
+            <h2 style="margin: 0 0 16px 0; color: #4A90E2;">Demo de Pago</h2>
+            <p style="margin: 0 0 20px 0; color: #666;">Esta es una demostración del sistema de pago</p>
+
+            <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin: 16px 0; border: 1px solid #e2e8f0;">
+              <div style="font-weight: bold; margin-bottom: 8px;">Consulta Médica Virtual</div>
+              <div style="font-size: 24px; font-weight: bold; color: #4A90E2; margin: 8px 0;">$50.000 COP</div>
+              <div style="font-size: 12px; color: #666;">En la versión completa, aquí se integrarían métodos de pago como PSE, tarjetas de crédito y billeteras digitales.</div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 20px;">
+              <button onclick="this.parentElement.parentElement.parentElement.parentElement.remove()"
+                      style="flex: 1; padding: 12px; background: #f1f5f9; color: #64748b; border: none; border-radius: 8px; cursor: pointer;">
+                Cancelar
+              </button>
+              <button onclick="prometChat.showPaymentSuccess(); this.parentElement.parentElement.parentElement.parentElement.remove();"
+                      style="flex: 2; padding: 12px; background: #4A90E2; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">
+                Simular Pago
+              </button>
+            </div>
+          </div>
+        `;
+
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+      }
+
+      showPaymentSuccess() {
+        const hour = new Date().getHours() + 1;
+        const successMessage = `
+          <div style="background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 16px; border-radius: 12px; margin: 12px 0;">
+            <div style="text-align: center;">
+              <div style="font-size: 24px; margin-bottom: 8px;">✅</div>
+              <h3 style="margin: 0 0 12px 0;">¡Pago Exitoso!</h3>
+              <p style="margin: 0 0 16px 0;">Su consulta ha sido agendada exitosamente</p>
+
+              <div style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 8px;">
+                <div style="font-weight: bold; margin-bottom: 8px;">Cita Médica Virtual</div>
+                <div style="margin-bottom: 4px;">📅 Fecha: Hoy, ${hour}:00</div>
+                <div style="margin-bottom: 8px;">👨‍⚕️ Dr. Especialista Virtual</div>
+                <div style="font-size: 12px; opacity: 0.9;">Recibirá un enlace de videollamada por correo en 5 minutos.</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        this.addRawMessage(successMessage, 'bot');
+      }
+
+      addRawMessage(htmlContent, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}`;
+        messageDiv.innerHTML = htmlContent;
+        this.chatMessages.appendChild(messageDiv);
+        this.scrollToBottom();
+      }
+    }
+
+    // Initialize chatbot when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      window.prometChat = new PromeviChatbot();
+    });
+
+    // Flutter loading management
+    window.addEventListener('load', () => {
+      // Hide loading screen after Flutter loads
+      setTimeout(() => {
+        const loadingScreen = document.getElementById('loading');
+        if (loadingScreen) {
+          loadingScreen.style.opacity = '0';
+          loadingScreen.style.transition = 'opacity 0.3s ease';
+          setTimeout(() => {
+            loadingScreen.style.display = 'none';
+          }, 300);
+        }
+      }, 2000); // Give Flutter time to load
+    });
+
+    // Alternative: Listen for Flutter-specific events
+    window.addEventListener('flutter-first-frame', () => {
+      const loadingScreen = document.getElementById('loading');
+      if (loadingScreen) {
+        loadingScreen.style.opacity = '0';
+        loadingScreen.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+        }, 300);
+      }
+    });
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
